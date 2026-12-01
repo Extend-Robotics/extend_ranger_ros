@@ -63,8 +63,8 @@ struct RangerMiniV3Params {
   static constexpr double wheelbase =
       0.494;  // in meter (front & rear wheel distance) //ranger-mini 0.494
 
-  static constexpr double max_linear_speed = 1.5;      // in m/s
-  static constexpr double max_angular_speed = 4.8;  // in rad/s
+  static constexpr double max_linear_speed = 2.0;      // in m/s
+  static constexpr double max_angular_speed = 3.259;  // in rad/s
   static constexpr double max_speed_cmd = 10.0;        // in rad/s
 
   static constexpr double max_steer_angle_ackermann = 0.6981;   // 40 degree

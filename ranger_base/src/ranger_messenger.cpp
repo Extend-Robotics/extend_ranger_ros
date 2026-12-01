@@ -9,6 +9,7 @@
 
 #include "ranger_base/ranger_messenger.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 #include <ros/ros.h>
@@ -495,7 +496,12 @@ void RangerROSMessenger::TwistCmdCallback(
       if (steer_cmd < -robot_params_.max_steer_angle_ackermann) {
         steer_cmd = -robot_params_.max_steer_angle_ackermann;
       }
-      robot_->SetMotionCommand(msg->linear.x, steer_cmd);
+      double linear_speed = msg->linear.x;
+      if (robot_type_ == RangerSubType::kRangerMiniV3) {
+        linear_speed = std::max(-robot_params_.max_linear_speed,
+                                std::min(linear_speed, robot_params_.max_linear_speed));
+      }
+      robot_->SetMotionCommand(linear_speed, steer_cmd);
       break;
     }
     case MotionState::MOTION_MODE_PARALLEL: {
@@ -532,9 +538,11 @@ void RangerROSMessenger::TwistCmdCallback(
       } else {
           vel = msg->linear.x >= 0 ? 1.0 : -1.0;
       }
-      robot_->SetMotionCommand(vel * sqrt(msg->linear.x * msg->linear.x +
-                                          msg->linear.y * msg->linear.y),
-                               steer_cmd);
+      double linear_speed = std::hypot(msg->linear.x, msg->linear.y);
+      if (robot_type_ == RangerSubType::kRangerMiniV3) {
+        linear_speed = std::min(linear_speed, robot_params_.max_linear_speed);
+      }
+      robot_->SetMotionCommand(vel * linear_speed, steer_cmd);
       break;
     }
     case MotionState::MOTION_MODE_SPINNING: {
